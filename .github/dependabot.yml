@@ -8,6 +8,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # pydantic / fastapi / redis 这类大版本都改默认行为，需要人工迁移与回归，
+    # 自动 PR 只会压着一个长期不动的红/风险项；统一只按 minor、patch 提。
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
