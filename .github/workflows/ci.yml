@@ -10,6 +10,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   checks:
     name: ruff + pytest
@@ -24,6 +27,16 @@ jobs:
 
       - name: Install (all extras)
         run: uv sync --frozen --all-extras
+
+      # A locally exported UV_DEFAULT_INDEX (e.g. a China mirror) silently
+      # rewrites every `source` and artifact URL in uv.lock on the next
+      # resolve, making the lockfile non-portable. Keep the lock on PyPI.
+      - name: Lockfile must resolve from PyPI
+        run: |
+          if grep -qE 'mirrors\.|tuna\.tsinghua|huaweicloud' uv.lock; then
+            echo "::error::uv.lock was re-resolved against a third-party index"
+            exit 1
+          fi
 
       - name: Ruff
         run: uv run ruff check .
